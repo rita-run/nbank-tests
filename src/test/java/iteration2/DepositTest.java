@@ -1,12 +1,7 @@
 package iteration2;
 
 import generators.RandomData;
-import io.restassured.http.ContentType;
-import models.CreateAccountResponse;
-import models.CreateUserRequest;
-import models.DepositMoneyRequest;
-import models.UserRole;
-import org.apache.http.HttpStatus;
+import models.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -14,14 +9,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import requests.AdminCreateUserRequester;
 import requests.CreateAccountRequester;
 import requests.DepositMoneyRequester;
+import requests.GetAccountsRequester;
 import specs.RequestSpecs;
 import specs.ResponceSpecs;
 
 import java.util.stream.Stream;
 
-import static io.restassured.RestAssured.given;
-
-public class DepositTest {
+public class DepositTest extends BaseTest {
     public static Stream<Arguments> depositValidData() {
         return Stream.of(
                 Arguments.of(100.00),
@@ -43,7 +37,7 @@ public class DepositTest {
 
     @MethodSource("depositValidData")
     @ParameterizedTest
-    public void userCanDepositValidAmountMoneyToOwnAccountTest(double balance) {
+    public void userCanDepositValidAmountMoneyToOwnAccountTest(double amount) {
         //preparing data for creating a user
         CreateUserRequest userRequest = CreateUserRequest.builder()
                 .username(RandomData.getUsername())
@@ -64,17 +58,47 @@ public class DepositTest {
                 .extract()
                 .as(CreateAccountResponse.class);
 
-        //Depositing money to the account
-        //Preparing request
+        //Getting accounts info before the deposit
+        GetAccountsResponse[] accountsArray = new GetAccountsRequester(
+                RequestSpecs.authAsUser(
+                        userRequest.getUsername(),
+                        userRequest.getPassword()),
+                ResponceSpecs.requestReturnsOK())
+                .post(null)
+                .extract()
+                .as(GetAccountsResponse[].class);
+
+
+        //getting the balance BEFORE
+        double balanceBeforeDeposit = -1;
+
+        for (GetAccountsResponse account : accountsArray) {
+            if (account.getId() == accountResponse.getId()) {
+                balanceBeforeDeposit = account.getBalance();
+                break;
+            }
+        }
+
+        if (balanceBeforeDeposit == -1) {
+            throw new RuntimeException("Account with id " + accountResponse.getId() + " not found");
+        }
+
+        //depositing money to the account
+        //preparing request
         DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
                 .id(accountResponse.getId())
-                .balance(balance)
+                .balance(amount)
                 .build();
 
         //depositing
-        new DepositMoneyRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        DepositMoneyResponse depositMoneyResponse = new DepositMoneyRequester(
+                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 ResponceSpecs.moneyWasDeposit())
-                .post(depositMoneyRequest);
+                .post(depositMoneyRequest).extract().as(DepositMoneyResponse.class);
+
+
+        //assert that the balance AFTER the deposit is the same as BEFORE balance PLUS amount
+        softly.assertThat(depositMoneyResponse.getBalance()).isEqualTo(balanceBeforeDeposit + amount);
     }
 
     @MethodSource("depositInvalidData")
