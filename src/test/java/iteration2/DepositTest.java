@@ -1,17 +1,15 @@
 package iteration2;
 
-import generators.RandomData;
-import models.*;
+import models.CreateAccountResponse;
+import models.DepositMoneyResponse;
+import models.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import requests.AdminCreateUserRequester;
-import requests.CreateAccountRequester;
-import requests.DepositMoneyRequester;
-import requests.GetAccountsRequester;
-import specs.RequestSpecs;
-import specs.ResponceSpecs;
+import requests.steps.AdminSteps;
+import requests.steps.UserSteps;
+import specs.ResponseSpecs;
 
 import java.util.stream.Stream;
 
@@ -38,64 +36,15 @@ public class DepositTest extends BaseTest {
     @MethodSource("depositValidData")
     @ParameterizedTest
     public void userCanDepositValidAmountMoneyToOwnAccountTest(double amount) {
-        //preparing data for creating a user
-        CreateUserRequest userRequest = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
-
-        //creating user
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(userRequest);
-
         //creating an account
-        CreateAccountResponse accountResponse = new CreateAccountRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.entityWasCreated())
-                .post(null)
-                .extract()
-                .as(CreateAccountResponse.class);
-
-        //Getting accounts info before the deposit
-        GetAccountsResponse[] accountsArray = new GetAccountsRequester(
-                RequestSpecs.authAsUser(
-                        userRequest.getUsername(),
-                        userRequest.getPassword()),
-                ResponceSpecs.requestReturnsOK())
-                .post(null)
-                .extract()
-                .as(GetAccountsResponse[].class);
-
+        CreateAccountResponse account = UserSteps.createAccount(user);
 
         //getting the balance BEFORE
-        double balanceBeforeDeposit = -1;
-
-        for (GetAccountsResponse account : accountsArray) {
-            if (account.getId() == accountResponse.getId()) {
-                balanceBeforeDeposit = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceBeforeDeposit == -1) {
-            throw new RuntimeException("Account with id " + accountResponse.getId() + " not found");
-        }
-
-        //depositing money to the account
-        //preparing request
-        DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
-                .id(accountResponse.getId())
-                .balance(amount)
-                .build();
+        double balanceBeforeDeposit = UserSteps.getBalance(user, account);
 
         //depositing
-        DepositMoneyResponse depositMoneyResponse = new DepositMoneyRequester(
-                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.moneyWasDeposit())
-                .post(depositMoneyRequest).extract().as(DepositMoneyResponse.class);
-
+        DepositMoneyResponse depositMoneyResponse = UserSteps.depositMoney(
+                user, account, amount, ResponseSpecs.moneyWasDeposited(), DepositMoneyResponse.class);
 
         //assert that the balance AFTER the deposit is the same as BEFORE balance PLUS amount
         softly.assertThat(depositMoneyResponse.getBalance()).isEqualTo(balanceBeforeDeposit + amount);
@@ -103,131 +52,34 @@ public class DepositTest extends BaseTest {
 
     @MethodSource("depositInvalidData")
     @ParameterizedTest
-    public void userCanNotDepositInvalidAmountOfMoneyToOwnAccountTest(double balance, String expectedError) {
-        //preparing data for creating a user
-        CreateUserRequest userRequest = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
-
-        //creating user
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(userRequest);
-
+    public void userCanNotDepositInvalidAmountOfMoneyToOwnAccountTest(double amount, String expectedError) {
         //creating an account
-        CreateAccountResponse accountResponse = new CreateAccountRequester(
-                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.entityWasCreated())
-                .post(null)
-                .extract()
-                .as(CreateAccountResponse.class);
+        CreateAccountResponse account = UserSteps.createAccount(user);
 
-        //Depositing money to the account
-        //Preparing request
-        DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
-                .id(accountResponse.getId())
-                .balance(balance)
-                .build();
-
-        //depositing and checking expected error
-        new DepositMoneyRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.requestReturnsBadRequest(expectedError))
-                .post(depositMoneyRequest);
+        //depositing
+        UserSteps.depositMoney(user, account, amount, ResponseSpecs.requestReturnsBadRequest(expectedError), null);
     }
 
     @Test
     public void userCanNotDepositValidAmountOfMoneyToNotExistingAccountTest() {
-        //preparing data for creating a user
-        CreateUserRequest userRequest = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
-
-        //creating user
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(userRequest);
-
-        //creating an account
-        CreateAccountResponse accountResponse = new CreateAccountRequester(
-                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.entityWasCreated())
-                .post(null)
-                .extract()
-                .as(CreateAccountResponse.class);
-
-        //Depositing money to the account
-        //Preparing request
-        DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
-                .id(999999)
-                .balance(10.00)
-                .build();
-
-        //depositing and checking expected error
-        new DepositMoneyRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.requestReturnsForbidden("Unauthorized access to account"))
-                .post(depositMoneyRequest);
+        UserSteps.depositMoneyWithInvalidId(
+                user,
+                99999,
+                10.00,
+                ResponseSpecs.requestReturnsForbidden("Unauthorized access to account")
+        );
     }
 
     @Test
     public void userCanNotDepositValidAmountOfMoneyToAnotherUserAccountTest() {
-        //preparing data for creating user 1
-        CreateUserRequest user1 = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
-
-        //creating user 1
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(user1);
-
-        //creating an account for user 1
-        CreateAccountResponse user1Account = new CreateAccountRequester(
-                RequestSpecs.authAsUser(user1.getUsername(), user1.getPassword()),
-                ResponceSpecs.entityWasCreated())
-                .post(null)
-                .extract()
-                .as(CreateAccountResponse.class);
-
-        //preparing data for creating the second user
-        CreateUserRequest user2 = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
-
-        //creating the second user
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(user2);
-
-        //creating the second user's account
-        CreateAccountResponse user2Account = new CreateAccountRequester(
-                RequestSpecs.authAsUser(user2.getUsername(), user2.getPassword()),
-                ResponceSpecs.entityWasCreated())
-                .post(null)
-                .extract()
-                .as(CreateAccountResponse.class);
-
-        //Depositing money to the account
-        //Preparing request
-        DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
-                .id(user2Account.getId())
-                .balance(10.00)
-                .build();
-
-        //depositing and checking expected error
-        new DepositMoneyRequester(RequestSpecs.authAsUser(user1.getUsername(), user1.getPassword()),
-                ResponceSpecs.requestReturnsForbidden("Unauthorized access to account"))
-                .post(depositMoneyRequest);
+        User user2 = AdminSteps.createUser();
+        CreateAccountResponse accountOfUser2 = UserSteps.createAccount(user2);
+        UserSteps.depositMoney(
+                user,
+                accountOfUser2,
+                100.00,
+                ResponseSpecs.requestReturnsForbidden("Unauthorized access to account"),
+                null
+        );
     }
 }

@@ -1,30 +1,22 @@
 package iteration1;
 
-import generators.RandomData;
 import models.CreateUserRequest;
-import models.UserRole;
+import models.User;
 import org.junit.jupiter.api.Test;
-import requests.AdminCreateUserRequester;
-import requests.CreateAccountRequester;
+import requests.skeleton.Endpoint;
+import requests.skeleton.requesters.CrudRequester;
+import requests.steps.AdminSteps;
 import specs.RequestSpecs;
-import specs.ResponceSpecs;
+import specs.ResponseSpecs;
 
 public class CreateAccountTest {
     @Test
     public void userCanCreateAccountTest() {
-        CreateUserRequest userRequest = CreateUserRequest.builder()
-                .username(RandomData.getUsername())
-                .password(RandomData.getPassword())
-                .role(UserRole.USER.toString())
-                .build();
+        User user = AdminSteps.createUser();
 
-        new AdminCreateUserRequester(
-                RequestSpecs.adminSpec(),
-                ResponceSpecs.entityWasCreated())
-                .post(userRequest);
-
-        new CreateAccountRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
-                ResponceSpecs.entityWasCreated())
+        new CrudRequester(RequestSpecs.authAsUser(user.getRequest().getUsername(), user.getRequest().getPassword()),
+                Endpoint.ACCOUNTS,
+                ResponseSpecs.entityWasCreated())
                 .post(null);
     }
 }

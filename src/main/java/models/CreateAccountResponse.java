@@ -13,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class CreateAccountResponse extends BaseModel {
-    private int id;
+    private long id;
     private String accountNumber;
     private double balance;
     private List<TransferResponse> transactions;

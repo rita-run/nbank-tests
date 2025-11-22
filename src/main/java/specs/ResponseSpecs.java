@@ -2,13 +2,14 @@ package specs;
 
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
+import models.User;
 import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
 
 import java.util.List;
 
-public class ResponceSpecs {
-    private ResponceSpecs() {}
+public class ResponseSpecs {
+    private ResponseSpecs() {}
 
     private static ResponseSpecBuilder defaultResponseBuilder() {
         return new ResponseSpecBuilder();
@@ -20,7 +21,7 @@ public class ResponceSpecs {
                 .build();
     }
 
-    public static ResponseSpecification moneyWasDeposit() {
+    public static ResponseSpecification moneyWasDeposited() {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .build();
@@ -37,6 +38,13 @@ public class ResponceSpecs {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_OK)
                 .expectBody("message", Matchers.equalTo("Profile updated successfully"))
+                .build();
+    }
+
+    public static ResponseSpecification userWasDeleted(User user) {
+        return defaultResponseBuilder()
+                .expectStatusCode(HttpStatus.SC_OK)
+                .expectBody(Matchers.equalTo("User with ID " + user.getResponse().getId() + " deleted successfully."))
                 .build();
     }
 
@@ -60,17 +68,17 @@ public class ResponceSpecs {
                 .build();
     }
 
-    public static ResponseSpecification requestReturnsBadRequest(String errorKey, String errorValue) {
+    public static ResponseSpecification requestReturnsBadRequest(String errorKey, List<String> errorValue) {
         return defaultResponseBuilder()
                 .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
                 .expectBody(errorKey, Matchers.equalTo(errorValue))
                 .build();
     }
 
-    public static ResponseSpecification requestReturnsBadRequest(String errorKey, List<String> errorValue) {
+    public static ResponseSpecification requestReturnsNotFound(String errorValue) {
         return defaultResponseBuilder()
-                .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
-                .expectBody(errorKey, Matchers.equalTo(errorValue))
+                .expectStatusCode(HttpStatus.SC_NOT_FOUND)
+                .expectBody(Matchers.equalTo(errorValue))
                 .build();
     }
 }
