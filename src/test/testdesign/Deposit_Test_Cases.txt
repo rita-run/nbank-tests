@@ -1,0 +1,83 @@
+==========================
+Deposit UI Test Cases
+==========================
+
+Common Preconditions for all Deposit UI Test Cases:
+--------------------------------------------------
+- User exists in the system (created).
+- User is logged in.
+- User has at least one existing account.
+- The Deposit page is already open.
+
+--------------------------
+Positive UI Test Case
+--------------------------
+
+TC-DP-01: User successfully can deposit a valid amount of money to an existing account
+Steps:
+1. Select an existing account from the drop-down list.
+2. Enter 1000 to the deposit amount field.
+3. Click "Deposit".
+Expected Results:
+- Pop-up message: "Successfully deposited $1000 to account ACC1!"
+- The selected account balance increased by the entered amount (verified via API).
+
+--------------------------
+Negative UI Test Cases
+--------------------------
+
+TC-DP-02: User cannot submit deposit when amount field is empty but account is selected
+Steps:
+1. Select an account.
+2. Leave the amount field empty.
+3. Click "Deposit".
+Expected Results:
+- Pop-up message: "Please enter a valid amount."
+- Balance does not change (verified via API).
+
+TC-DP-03: User cannot submit deposit when account is not selected but amount is entered
+Steps:
+1. Do not select an account.
+2. Enter 1000 to the deposit amount field.
+3. Click "Deposit".
+Expected Results:
+- Pop-up message: "Please select an account."
+- Balance does not change (verified via API).
+
+TC-DP-04: User cannot submit deposit when both account and amount fields are empty
+Steps:
+1. Do not select an account.
+2. Do not enter an amount.
+3. Click "Deposit".
+Expected Results:
+- Pop-up message: "Please select an account."
+- Balance does not change (verified via API).
+
+TC-DP-05: User cannot enter invalid characters into the amount field
+Steps:
+1. Select an account (e.g., "ACC1").
+2. Attempt to type invalid inputs into the amount field, for example:
+   - Letters: "abc"
+   - Symbols: "@@@"
+   - Negative sign: "-"
+   - Comma: ","
+Expected Results:
+- The amount field is empty (=does not accept any input other than digits and the dot.)
+
+TC-DP-08: User cannot deposit an amount exceeding the allowed limit in the amount field
+Steps:
+1. Select an account (e.g., "ACC1").
+2. Enter 50000 into the amount field.
+3. Click "Deposit" (button is available).
+Expected Results:
+- Pop-up message: "Please deposit less or equal to 5000$."
+- Balance does not change (verified via API).
+
+TC-DP-09: User cannot deposit when mandatory fields are empty
+Steps:
+1. Do not select an account.
+2. Do not enter an amount.
+3. Click "Deposit".
+Expected Results:
+- Pop-up message: "Please select an account."
+- Balance does not change (verified via API).

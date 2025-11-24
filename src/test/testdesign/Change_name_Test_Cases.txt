@@ -1,0 +1,79 @@
+==========================
+Edit Profile UI Test Cases
+==========================
+
+Common Preconditions for all Name Change UI Test Cases:
+-------------------------------------------------------
+- User exists in the system (created).
+- User is logged in.
+- User has an existing profile with a valid current name.
+- The Edit Profile page is already open.
+
+--------------------------
+Positive UI Test Case
+--------------------------
+
+TC-NM-01: User successfully updates name with valid two-word alphabetic input
+Steps:
+1. Enter a valid two-word alphabetic name, e.g., "Maria Petrova".
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name updated successfully!"
+- Name is updated in the system (verified via API).
+
+--------------------------
+Negative UI Test Cases
+--------------------------
+
+TC-NM-02: User cannot submit an empty name
+Steps:
+1. Leave the name field empty.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Please enter a valid name."
+- Name remains unchanged (verified via API).
+
+TC-NM-03: User cannot submit only one word
+Test Data: "Maria"
+Steps:
+1. Enter a single word.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name must contain two words with letters only"
+- Name remains unchanged (verified via API).
+
+TC-NM-04: User cannot submit a name with more than two words
+Test Data: "Maria Anna Petrova"
+Steps:
+1. Enter a three-word name.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name must contain two words with letters only"
+- Name remains unchanged (verified via API).
+
+TC-NM-05: User cannot submit a name containing digits
+Test Data: "Maria 123"
+Steps:
+1. Enter a name containing digits.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name must contain two words with letters only"
+- Name remains unchanged (verified via API).
+
+TC-NM-06: User cannot submit a name containing symbols
+Test Data: "Maria *&$"
+Steps:
+1. Enter a name containing symbols.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name must contain two words with letters only"
+- Name remains unchanged (verified via API).
+
+TC-NM-07: User cannot submit a name with extra spaces
+Test Data: "Maria   Petrova"
+Steps:
+1. Enter a name with multiple spaces between words.
+2. Click "Save Changes".
+Expected Results:
+- Pop-up: "Name must contain two words with letters only"
+- Name remains unchanged (verified via API).

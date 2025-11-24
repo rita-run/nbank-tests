@@ -1,0 +1,144 @@
+==========================
+Transfer UI Test Cases
+==========================
+
+Common Preconditions for all Transfer UI Test Cases:
+----------------------------------------------------
+- User exists in the system (created).
+- User is logged in.
+- User has at least two existing accounts.
+- The balance of one account is 5000.
+- The Transfer page is already open.
+
+--------------------------
+Positive UI Test Case
+--------------------------
+
+TC-TR-01: User successfully can transfer a valid amount of money to an existing account
+Steps:
+1. Select source account from "Select Your Account" drop-down.
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Enter 100 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Successfully transferred $100 to account ACC2!"
+- Source account balance decreased and recipient account balance increased by the transfer amount (verified via API).
+
+--------------------------
+Negative UI Test Cases
+--------------------------
+
+TC-TR-02: User cannot submit transfer when amount field is empty
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Leave the Amount field empty.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-03: User cannot submit transfer when source account is not selected
+Steps:
+1. Do not select a source account.
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Enter 100 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-04: User cannot submit transfer when recipient account number is not entered
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Leave recipient account number empty.
+4. Enter 100 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-05: User cannot submit transfer when recipient name is not entered
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Leave recipient name empty.
+3. Enter recipient account number (e.g., "ACC2").
+4. Enter 100 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-06: User cannot submit transfer when checkbox is not checked
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Enter 100 into the Amount field.
+5. Do NOT check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-07: User cannot enter invalid characters into the Amount field
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Attempt to type invalid inputs into the Amount field:
+   - Letters: "abc"
+   - Symbols: "@@@"
+   - Negative sign: "-"
+   - Comma: ","
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- The Amount field does not accept any input other than digits and the dot (UI blocks invalid characters).
+- No pop-up appears (input is blocked).
+- Account balances do not change (verified via API).
+
+TC-TR-08: User cannot transfer an amount exceeding the allowed limit
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Enter recipient account number (e.g., "ACC2").
+4. Enter 15000 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer" (button is available).
+Expected Results:
+- Pop-up message: "Please transfer less or equal to 10000$."
+- Account balances do not change (verified via API).
+
+TC-TR-09: User cannot transfer when mandatory fields are empty
+Steps:
+1. Do not select a source account.
+2. Leave recipient name empty.
+3. Leave recipient account number empty.
+4. Leave the Amount field empty.
+5. Do NOT check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "Please fill all fields and confirm."
+- Account balances do not change (verified via API).
+
+TC-TR-11: User cannot make a transfer to a non-existing account
+Steps:
+1. Select your source account (e.g., "ACC1").
+2. Enter recipient name (e.g., "name").
+3. Enter a non-existing recipient account number (e.g., "ACC9999").
+4. Enter 100 into the Amount field.
+5. Check the "Confirm details are correct" checkbox.
+6. Click "Send Transfer".
+Expected Results:
+- Pop-up message: "No user found with this account number."
+- Account balances do not change (verified via API).
