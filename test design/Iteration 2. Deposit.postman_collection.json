@@ -340,7 +340,7 @@
 			"response": []
 		},
 		{
-			"name": "Negative test: User can not deposit money to own account in amount of 5001",
+			"name": "Negative test: User can not deposit money to own account in amount of 5000.01",
 			"request": {
 				"method": "POST",
 				"header": [
@@ -352,7 +352,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"id\": 1,\n  \"balance\": 5001\n}",
+					"raw": "{\n  \"id\": 1,\n  \"balance\": 5000.01\n}",
 					"options": {
 						"raw": {
 							"language": "json"
