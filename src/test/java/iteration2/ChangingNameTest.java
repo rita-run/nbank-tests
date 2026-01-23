@@ -1,16 +1,10 @@
 package iteration2;
 
 import generators.RandomData;
-import io.restassured.RestAssured;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
 import models.CreateUserRequest;
 import models.UpdateProfileRequest;
 import models.UpdateProfileResponse;
 import models.UserRole;
-import org.apache.http.HttpStatus;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -20,14 +14,13 @@ import requests.UpdateProfileRequester;
 import specs.RequestSpecs;
 import specs.ResponceSpecs;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
 
 public class ChangingNameTest extends BaseTest {
     @Test
-    public void UserCanChangeNameUsingTwoWordsSeparatedBySpaceTest() {
+    public void userCanChangeNameUsingTwoWordsSeparatedBySpaceTest() {
         //preparing data for creating a user
         CreateUserRequest userRequest = CreateUserRequest.builder()
                 .username(RandomData.getUsername())
@@ -43,7 +36,7 @@ public class ChangingNameTest extends BaseTest {
 
         //preparing request for updating profile
         UpdateProfileRequest updateProfileRequest = UpdateProfileRequest.builder()
-                .name("Harry Potter")
+                .name(RandomData.getUsername())
                 .build();
 
         //sending the request for updating profile

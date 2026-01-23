@@ -1,6 +1,7 @@
 package iteration2;
 
 import generators.RandomData;
+import helpers.AccountHelper;
 import models.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,7 +53,8 @@ public class DepositTest extends BaseTest {
                 .post(userRequest);
 
         //creating an account
-        CreateAccountResponse accountResponse = new CreateAccountRequester(RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
+        CreateAccountResponse accountResponse = new CreateAccountRequester(
+                RequestSpecs.authAsUser(userRequest.getUsername(), userRequest.getPassword()),
                 ResponceSpecs.entityWasCreated())
                 .post(null)
                 .extract()
@@ -70,18 +72,19 @@ public class DepositTest extends BaseTest {
 
 
         //getting the balance BEFORE
-        double balanceBeforeDeposit = -1;
+        double balanceBeforeDeposit = AccountHelper.getBalanceByAccountId(accountsArray, accountResponse.getId());
+//        double balanceBeforeDeposit = -1;
+//
+//        for (GetAccountsResponse account : accountsArray) {
+//            if (account.getId() == accountResponse.getId()) {
+//                balanceBeforeDeposit = account.getBalance();
+//                break;
+//            }
+//        }
 
-        for (GetAccountsResponse account : accountsArray) {
-            if (account.getId() == accountResponse.getId()) {
-                balanceBeforeDeposit = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceBeforeDeposit == -1) {
-            throw new RuntimeException("Account with id " + accountResponse.getId() + " not found");
-        }
+//        if (balanceBeforeDeposit == -1) {
+//            throw new RuntimeException("Account with id " + accountResponse.getId() + " not found");
+//        }
 
         //depositing money to the account
         //preparing request
@@ -164,8 +167,8 @@ public class DepositTest extends BaseTest {
         //Depositing money to the account
         //Preparing request
         DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
-                .id(999999)
-                .balance(10.00)
+                .id(AccountHelper.getNonExistingAccountId())
+                .balance(RandomData.getValidDepositAmount())
                 .build();
 
         //depositing and checking expected error
