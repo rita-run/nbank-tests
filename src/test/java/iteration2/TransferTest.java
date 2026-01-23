@@ -127,7 +127,7 @@ public class TransferTest extends BaseTest {
 
     @Test
     public void userCanTransferAmountOfMoneyThatEqualsBalanceToOwnAccountTest() {
-        double amount = 5000.00;
+        double amount = RandomData.getValidDepositAmount();
 
         //preparing data for creating a user
         CreateUserRequest userRequest = CreateUserRequest.builder()
@@ -214,7 +214,7 @@ public class TransferTest extends BaseTest {
 
     @Test
     public void userCanTransferMoneyToAnotherUserTest() {
-        double amount = 5000.00;
+        double amount = RandomData.getValidDepositAmount();
 
         //preparing data for creating user 1
         CreateUserRequest user1 = CreateUserRequest.builder()
@@ -372,6 +372,9 @@ public class TransferTest extends BaseTest {
 
     @Test
     public void userCanNotTransferAmountOfMoneyThatExceedsBalanceToOwnAccountTest() {
+        double depositAmount = RandomData.getValidDepositAmount();
+        double transferAmount = depositAmount + 0.01;
+
         //preparing data for creating user 1
         CreateUserRequest user = CreateUserRequest.builder()
                 .username(RandomData.getUsername())
@@ -403,7 +406,7 @@ public class TransferTest extends BaseTest {
         //Preparing request for depositing money to the 1st account
         DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
                 .id(account1.getId())
-                .balance(5000.00)
+                .balance(depositAmount)
                 .build();
 
         //Depositing money to the 1st account
@@ -417,7 +420,7 @@ public class TransferTest extends BaseTest {
         TransferRequest transferRequest = TransferRequest.builder()
                 .senderAccountId(account1.getId())
                 .receiverAccountId(account2.getId())
-                .amount(6000.00)
+                .amount(transferAmount)
                 .build();
 
         //sending transfer request
