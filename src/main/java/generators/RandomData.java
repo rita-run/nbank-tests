@@ -12,6 +12,12 @@ public class RandomData {
         return RandomStringUtils.randomAlphabetic(10);
     }
 
+    public static String getName() {
+        String firstName = RandomStringUtils.randomAlphabetic(3, 8);
+        String lastName = RandomStringUtils.randomAlphabetic(3, 8);
+        return firstName + " " + lastName;
+    }
+
     public static String getPassword() {
         return RandomStringUtils.randomAlphabetic(3).toUpperCase() +
         RandomStringUtils.randomAlphabetic(5).toLowerCase() +

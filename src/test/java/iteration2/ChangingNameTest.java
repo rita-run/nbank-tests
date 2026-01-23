@@ -36,7 +36,7 @@ public class ChangingNameTest extends BaseTest {
 
         //preparing request for updating profile
         UpdateProfileRequest updateProfileRequest = UpdateProfileRequest.builder()
-                .name(RandomData.getUsername())
+                .name(RandomData.getName())
                 .build();
 
         //sending the request for updating profile
