@@ -70,21 +70,8 @@ public class DepositTest extends BaseTest {
                 .extract()
                 .as(GetAccountsResponse[].class);
 
-
         //getting the balance BEFORE
         double balanceBeforeDeposit = AccountHelper.getBalanceByAccountId(accountsArray, accountResponse.getId());
-//        double balanceBeforeDeposit = -1;
-//
-//        for (GetAccountsResponse account : accountsArray) {
-//            if (account.getId() == accountResponse.getId()) {
-//                balanceBeforeDeposit = account.getBalance();
-//                break;
-//            }
-//        }
-
-//        if (balanceBeforeDeposit == -1) {
-//            throw new RuntimeException("Account with id " + accountResponse.getId() + " not found");
-//        }
 
         //depositing money to the account
         //preparing request
@@ -225,7 +212,7 @@ public class DepositTest extends BaseTest {
         //Preparing request
         DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
                 .id(user2Account.getId())
-                .balance(10.00)
+                .balance(RandomData.getValidDepositAmount())
                 .build();
 
         //depositing and checking expected error

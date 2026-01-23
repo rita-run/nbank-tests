@@ -1,6 +1,7 @@
 package iteration2;
 
 import generators.RandomData;
+import helpers.AccountHelper;
 import models.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -68,7 +69,7 @@ public class TransferTest extends BaseTest {
         //Preparing request
         DepositMoneyRequest depositMoneyRequest = DepositMoneyRequest.builder()
                 .id(account1.getId())
-                .balance(5000.00)
+                .balance(RandomData.getValidDepositAmount())
                 .build();
 
         //depositing
@@ -80,7 +81,7 @@ public class TransferTest extends BaseTest {
         }
 
         //Getting accounts info before the deposit
-        GetAccountsResponse[] accountsArray = new GetAccountsRequester(
+        GetAccountsResponse[] accountsBefore = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         userRequest.getUsername(),
                         userRequest.getPassword()),
@@ -89,20 +90,8 @@ public class TransferTest extends BaseTest {
                 .extract()
                 .as(GetAccountsResponse[].class);
 
-
         //getting the balance BEFORE
-        double balanceBeforeTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray) {
-            if (account.getId() == account2.getId()) {
-                balanceBeforeTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceBeforeTransfer == -1) {
-            throw new RuntimeException("Account with id " + account2.getId() + " not found");
-        }
+        double balanceBeforeTransfer = AccountHelper.getBalanceByAccountId(accountsBefore, account2.getId());
 
         //transferring money from the 1st acc to the second
         //Preparing request
@@ -120,7 +109,7 @@ public class TransferTest extends BaseTest {
                                 .as(TransferResponse.class);
 
         //Getting accounts info AFTER the deposit
-        GetAccountsResponse[] accountsArray2 = new GetAccountsRequester(
+        GetAccountsResponse[] accountsAfter = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         userRequest.getUsername(),
                         userRequest.getPassword()),
@@ -130,18 +119,7 @@ public class TransferTest extends BaseTest {
                 .as(GetAccountsResponse[].class);
 
         //getting the balance AFTER
-        double balanceAfterTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray2) {
-            if (account.getId() == account2.getId()) {
-                balanceAfterTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceAfterTransfer == -1) {
-            throw new RuntimeException("Account with id " + account2.getId() + " not found");
-        }
+        double balanceAfterTransfer = AccountHelper.getBalanceByAccountId(accountsAfter, account2.getId());
 
         //assert that the balance AFTER the transfer is the same as BEFORE balance PLUS amount
         softly.assertThat(balanceAfterTransfer).isEqualTo(balanceBeforeTransfer + amount);
@@ -191,7 +169,7 @@ public class TransferTest extends BaseTest {
                 .post(depositMoneyRequest);
 
         //Getting accounts info before the deposit
-        GetAccountsResponse[] accountsArray = new GetAccountsRequester(
+        GetAccountsResponse[] accountsBefore = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         userRequest.getUsername(),
                         userRequest.getPassword()),
@@ -202,18 +180,7 @@ public class TransferTest extends BaseTest {
 
 
         //getting the balance BEFORE
-        double balanceBeforeTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray) {
-            if (account.getId() == account2.getId()) {
-                balanceBeforeTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceBeforeTransfer == -1) {
-            throw new RuntimeException("Account with id " + account2.getId() + " not found");
-        }
+        double balanceBeforeTransfer = AccountHelper.getBalanceByAccountId(accountsBefore, account2.getId());
 
         //transferring money from the 1st acc to the second
         //Preparing request
@@ -229,7 +196,7 @@ public class TransferTest extends BaseTest {
                 .post(transferRequest);
 
         //Getting accounts info AFTER the deposit
-        GetAccountsResponse[] accountsArray2 = new GetAccountsRequester(
+        GetAccountsResponse[] accountsAfter = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         userRequest.getUsername(),
                         userRequest.getPassword()),
@@ -239,18 +206,7 @@ public class TransferTest extends BaseTest {
                 .as(GetAccountsResponse[].class);
 
         //getting the balance AFTER
-        double balanceAfterTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray2) {
-            if (account.getId() == account2.getId()) {
-                balanceAfterTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceAfterTransfer == -1) {
-            throw new RuntimeException("Account with id " + account2.getId() + " not found");
-        }
+        double balanceAfterTransfer = AccountHelper.getBalanceByAccountId(accountsAfter, account2.getId());
 
         //assert that the balance AFTER the transfer is the same as BEFORE balance PLUS amount
         softly.assertThat(balanceAfterTransfer).isEqualTo(balanceBeforeTransfer + amount);
@@ -315,7 +271,7 @@ public class TransferTest extends BaseTest {
                 .post(depositMoneyRequest);
 
         //Getting accounts info before the deposit
-        GetAccountsResponse[] accountsArray = new GetAccountsRequester(
+        GetAccountsResponse[] accountsBefore = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         user2.getUsername(),
                         user2.getPassword()),
@@ -325,18 +281,7 @@ public class TransferTest extends BaseTest {
                 .as(GetAccountsResponse[].class);
 
         //getting the balance BEFORE
-        double balanceBeforeTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray) {
-            if (account.getId() == user2Account.getId()) {
-                balanceBeforeTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceBeforeTransfer == -1) {
-            throw new RuntimeException("Account with id " + user2Account.getId() + " not found");
-        }
+        double balanceBeforeTransfer = AccountHelper.getBalanceByAccountId(accountsBefore, user2Account.getId());
 
         //Preparing request for transferring money
         TransferRequest transferRequest = TransferRequest.builder()
@@ -352,7 +297,7 @@ public class TransferTest extends BaseTest {
                 .post(transferRequest);
 
         //Getting accounts info AFTER the deposit
-        GetAccountsResponse[] accountsArray2 = new GetAccountsRequester(
+        GetAccountsResponse[] accountsAfter = new GetAccountsRequester(
                 RequestSpecs.authAsUser(
                         user2.getUsername(),
                         user2.getPassword()),
@@ -362,18 +307,7 @@ public class TransferTest extends BaseTest {
                 .as(GetAccountsResponse[].class);
 
         //getting the balance AFTER
-        double balanceAfterTransfer = -1;
-
-        for (GetAccountsResponse account : accountsArray2) {
-            if (account.getId() == user2Account.getId()) {
-                balanceAfterTransfer = account.getBalance();
-                break;
-            }
-        }
-
-        if (balanceAfterTransfer == -1) {
-            throw new RuntimeException("Account with id " + user2Account.getId() + " not found");
-        }
+        double balanceAfterTransfer = AccountHelper.getBalanceByAccountId(accountsAfter, user2Account.getId());
 
         //assert that the balance AFTER the transfer is the same as BEFORE balance PLUS amount
         softly.assertThat(balanceAfterTransfer).isEqualTo(balanceBeforeTransfer + amount);
